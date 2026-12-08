@@ -43,7 +43,7 @@ def main():
     subprocess.run(['sha256sum', '-c', 'sha256sums'], cwd=target, check=True)
     names = {line.split(' - ')[0] for line in next(target.glob('*.manifest')).read_text(encoding='utf-8').splitlines()}
     required_apps = {line.split(' - ')[0] for line in (PROJECT / 'docs/baseline-r4/firmware.manifest').read_text(encoding='utf-8').splitlines() if line.startswith('luci-app-')}
-    required_apps |= {'luci-app-oaf', 'luci-app-honk', 'luci-app-turboacc', 'luci-app-partexp', 'luci-app-poweroffdevice', 'luci-app-easytier'}
+    required_apps |= {'luci-app-maofan', 'luci-app-oaf', 'luci-app-honk', 'luci-app-turboacc', 'luci-app-partexp', 'luci-app-poweroffdevice', 'luci-app-easytier'}
     assert required_apps <= names, sorted(required_apps - names)
     assert {'kmod-tcp-bbr', 'kmod-sched', 'kmod-lib-textsearch', 'bandix', 'dae', 'daed', 'firewall4', 'nftables-json', 'iptables-nft', 'ip6tables-nft', 'kmod-fs-cifs', 'vlmcsd', 'luci-i18n-adguardhome-zh-cn'} <= names
     assert {'luci-i18n-partexp-zh-cn', 'luci-i18n-poweroffdevice-zh-cn'} <= names
@@ -51,7 +51,7 @@ def main():
     removed = {'luci-app-bbr', 'luci-app-acme', 'luci-app-https-dns-proxy', 'luci-app-irqbalance', 'luci-app-banip', 'luci-app-passwall2', 'luci-app-transmission', 'luci-app-nlbwmon', 'luci-app-adblock-fast'}
     assert not names & removed
     assert not any('bandix-plus' in name or ('tables' in name and 'legacy' in name) for name in names)
-    assert len(required_apps) == 42
+    assert len(required_apps) == 43
     baseline_names = {line.split(' - ')[0] for line in (PROJECT / 'docs/baseline-r6/firmware.manifest').read_text().splitlines()}
     assert baseline_names <= names, sorted(baseline_names - names)
     versions = dict(line.split(' - ', 1) for line in next(target.glob('*.manifest')).read_text().splitlines())
@@ -157,6 +157,9 @@ def main():
     assert 'appfilter' in profile.split()
     hnat=(root/'usr/bin/hnat.sh').read_text()
     assert not re.search(r'uci.*fullcone', hnat, re.I)
+    assert {'luci-theme-maofan','luci-app-maofan','maofan-data','maofan-stun'} <= names
+    assert (root/'www/luci-static/maofan').is_dir()
+    assert (root/'usr/libexec/maofan-stun').is_file()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     for file in target.iterdir():
@@ -169,7 +172,7 @@ def main():
     shutil.copy2(PROJECT / 'oaf.lock.json', output / 'oaf.lock.json')
     shutil.copy2(lmo, output / lmo.name)
     report = {'checked': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              'baseline': '20261023-r4', 'profile': '20261030-r9-oaf', 'packages': len(names), 'luci_apps': len(required_apps),
+              'baseline': '20261023-r4', 'profile': '20261208-r11-maofan', 'packages': len(names), 'luci_apps': len(required_apps),
               'images': images, 'kernel_flags_verified': flags, 'adguardhome_lmo_in_rootfs': True,
               'runtime_boot_tested_this_build': False, 'runtime_translation_http_tested_this_build': False}
     (output / 'build-verification.json').write_text(json.dumps(report, indent=2))

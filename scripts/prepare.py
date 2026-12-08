@@ -65,6 +65,7 @@ def main():
     shutil.copyfile(PROJECT / 'translations/adguardhome.zh_Hans.po', po)
     shutil.copyfile(PROJECT / 'configs/feeds.conf', core / 'feeds.conf')
     links = {
+        **{name: paths['maofan'] / 'packages' / name for name in ['luci-theme-maofan','luci-app-maofan','maofan-data','maofan-stun']},
         'oaf-kernel': paths['oaf'] / 'oaf',
         'oaf-daemon': paths['oaf'] / 'open-app-filter',
         'luci-app-oaf': paths['oaf'] / 'luci-app-oaf',
@@ -128,7 +129,7 @@ def main():
     resolved = (core / '.config').read_text(encoding='utf-8')
     missing, extra = selected(seed) - selected(resolved), selected(resolved) - selected(seed)
     assert not missing and not extra, {'packages_missing': sorted(missing), 'packages_extra': sorted(extra)}
-    assert len([name for name in selected(resolved) if name.startswith('luci-app-') and '_' not in name]) == 42
+    assert len([name for name in selected(resolved) if name.startswith('luci-app-') and '_' not in name]) == 43
     assert 'CONFIG_TARGET_ROOTFS_PARTSIZE=4096' in resolved
     assert 'CONFIG_TARGET_KERNEL_PARTSIZE=128' in resolved
     (work / 'preparation.json').write_text(json.dumps({

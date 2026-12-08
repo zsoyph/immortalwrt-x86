@@ -1,3 +1,7 @@
+# r11 猫番主题 1.2.0
+
+基于2026-11-15成功云构建37ab94b，保留r10的OAF单菜单、QuickStart修复和所有锁定插件版本。新增猫番主题、管理页、数据后端和STUN工具，保留原主题，LuCI中可切换。未批量升级旧插件；Netdata/EasyTier继续冻结。版本核查见 docs/plugin-versions-20261208.md。
+
 # ImmortalWrt x86/64 r9：OAF + Honk
 
 [![Build](https://github.com/zsoyph/immortalwrt-x86/actions/workflows/build-immortalwrt.yml/badge.svg)](https://github.com/zsoyph/immortalwrt-x86/actions/workflows/build-immortalwrt.yml)

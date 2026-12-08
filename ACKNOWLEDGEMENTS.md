@@ -28,3 +28,5 @@
 - [honk](https://github.com/daeuniverse/honk) 与 [官方 OpenWrt 集成](https://github.com/daeuniverse/openwrt-packages)：GPL-3.0；Doona 原许可与第三方声明随固件保留。
 
 - [OpenAppFilter/OAF](https://github.com/destan19/OpenAppFilter)：应用过滤及内核识别模块，GPL-2.0，保留原作者版权和源码引用。
+
+- [猫番主题](https://github.com/huladabang/luci-theme-maofan)，huladabang，Apache-2.0；保留上游LICENSE/NOTICE及Bootstrap署名。

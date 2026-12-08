@@ -92,7 +92,11 @@
     "packages-ddns": {
       "url": "https://github.com/immortalwrt/packages.git",
       "commit": "12ec335dae2fcfb84c5d33a5bfddfe84e10dc06d"
+    },
+    "maofan": {
+      "url": "https://github.com/huladabang/luci-theme-maofan.git",
+      "commit": "938b93a515b83aab98c50393a21174984af80de6"
     }
   },
-  "profile": "20261030-r9-oaf"
+  "profile": "20261208-r11-maofan"
 }
