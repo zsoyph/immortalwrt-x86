@@ -27,3 +27,24 @@ diff --git a/include/image.mk b/include/image.mk
 +	cp --sparse=always $(1) $(1).new
 +	truncate -s %$(2) $(1).new
  	mv $(1).new $(1)
+
+--- a/include/image-commands.mk
++++ b/include/image-commands.mk
+@@ -472,7 +472,7 @@
+ endef
+ 
+ define Build/gzip
+-	$(STAGING_DIR_HOST)/bin/gzip -f -9n -c $@ $(1) > $@.new
++	$(if $(IMAGE_GZIP),$(IMAGE_GZIP),$(STAGING_DIR_HOST)/bin/gzip) -f -9n -c $@ $(1) > $@.new
+ 	@mv $@.new $@
+ endef
+ 
+@@ -480,7 +480,7 @@
+ 	@mkdir -p $@.tmp
+ 	@cp $@ $@.tmp/$(word 1,$(1))
+ 	$(if $(SOURCE_DATE_EPOCH),touch -hcd "@$(SOURCE_DATE_EPOCH)" $@.tmp/$(word 1,$(1)) $(word 2,$(1)))
+-	$(STAGING_DIR_HOST)/bin/gzip -f -9 -N -c $@.tmp/$(word 1,$(1)) $(word 2,$(1)) > $@.new
++	$(if $(IMAGE_GZIP),$(IMAGE_GZIP),$(STAGING_DIR_HOST)/bin/gzip) -f -9 -N -c $@.tmp/$(word 1,$(1)) $(word 2,$(1)) > $@.new
+ 	@mv $@.new $@
+ 	@rm -rf $@.tmp
+ endef

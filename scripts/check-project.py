@@ -78,3 +78,7 @@ assert '--set=llvm.download-ci-llvm=false' in (root/'patches/packages.patch').re
 qs_init = (root/'files/etc/init.d/quickstart').read_text(encoding='utf-8')
 assert 'START=42' in qs_init and 'rm -f /tmp/luci-indexcache.*.json' in qs_init
 assert 'quickstart.init.patched-immortal' in (root/'files/etc/uci-defaults/96-quickstart-nju').read_text(encoding='utf-8')
+
+assert '--set=llvm.targets=X86' in (root/'patches/packages.patch').read_text()
+assert '--set=llvm.experimental-targets=' in (root/'patches/packages.patch').read_text()
+assert '$(if $(IMAGE_GZIP)' in (root/'patches/core.patch').read_text()

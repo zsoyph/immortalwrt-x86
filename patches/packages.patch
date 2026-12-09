@@ -13,7 +13,7 @@ index d145b34..a9ab4fb 100644
 diff --git a/lang/rust/Makefile b/lang/rust/Makefile
 --- a/lang/rust/Makefile
 +++ b/lang/rust/Makefile
-@@ -74,7 +74,7 @@
+@@ -74,7 +74,9 @@
  	--dist-compression-formats=gz \
  	--disable-sanitizers \
  	--release-channel=stable \
@@ -21,4 +21,6 @@ diff --git a/lang/rust/Makefile b/lang/rust/Makefile
  	--bootstrap-cache-path=$(DL_DIR)/rustc \
 -	--set=llvm.download-ci-llvm=true \
 +	--set=llvm.download-ci-llvm=false \
++	--set=llvm.targets=X86 \
++	--set=llvm.experimental-targets= \
  	$(TARGET_CONFIGURE_ARGS)

@@ -8,6 +8,12 @@ export LANG=C.UTF-8
 export GOPROXY='https://goproxy.cn|https://proxy.golang.org|direct'
 export GOSUMDB=sum.golang.org
 jobs=${BUILD_JOBS:-$(nproc)}
+# Preserve gzip image format and deterministic headers, parallelize deflate only.
+if command -v pigz >/dev/null 2>&1; then
+    export IMAGE_GZIP="$(command -v pigz)"
+    export PIGZ="-p $jobs"
+    printf 'image compression smoke test\n' | pigz -9n -c | gzip -dc | cmp - <(printf 'image compression smoke test\n')
+fi
 make download -j"$jobs" V=s 2>&1 | tee "$project/logs/download.log"
 # A fresh runner has no staging_dir/host tools or target toolchain yet.
 # Build them before invoking an individual package target such as bpf-headers.
