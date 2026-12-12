@@ -13,7 +13,11 @@ for name, source in lock['repositories'].items():
     assert source['url'].startswith('https://github.com/') and source['url'].endswith('.git'), name
 config = (root / 'configs/x86-64.config').read_text(encoding='utf-8')
 selected = set(re.findall(r'^CONFIG_PACKAGE_([^=]+)=y$', config, re.M))
-assert len(selected) == 710, len(selected)
+assert len(selected) == 717, len(selected)
+# Atheros AR928X is a PCI/PCIe ath9k card. Keep the whole driver chain explicit
+# so a defconfig refresh cannot silently drop a transitive dependency.
+assert {'kmod-ath9k', 'kmod-ath', 'kmod-ath9k-htc', 'ath9k-htc-firmware',
+        'kmod-mac80211', 'kmod-cfg80211', 'wireless-regdb'} <= selected
 assert {'luci-app-partexp', 'luci-app-poweroffdevice', 'luci-i18n-partexp-zh-cn', 'luci-i18n-poweroffdevice-zh-cn'} <= selected, 'Partition expansion and poweroff with Chinese translations are required'
 for makefile in (root / 'packages').glob('*/Makefile'):
     recipe = makefile.read_text(encoding='utf-8')
