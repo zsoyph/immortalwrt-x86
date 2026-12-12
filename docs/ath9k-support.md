@@ -6,7 +6,7 @@
 
 ## 启用内容
 
-`configs/x86-64.config` 中由「未选中」改为选中 7 项（选包符号 710 → 717，LuCI 应用数不变）：
+`configs/x86-64.config` 中主动启用 7 项，另把 `make defconfig` 自动拉入的 12 项依赖一并显式固化，共 19 项（选包符号 710 → 729，LuCI 应用数不变）。`scripts/prepare.py` 要求种子配置与 defconfig 解析后的包集合严格一致，所以自动依赖也必须写进种子，否则会在 step 6 报 `packages_extra` 断言失败（run#29 即因此失败）。
 
 | 包 | 作用 |
 | --- | --- |
@@ -15,12 +15,13 @@
 | `kmod-mac80211` / `kmod-cfg80211` | mac80211 与 cfg80211 基础栈，ath9k 依赖 |
 | `kmod-ath9k-htc` + `ath9k-htc-firmware` | 顺带覆盖 USB 接口的 ath9k 卡（AR9271 等），固件随包提供 |
 | `wireless-regdb` | 信道法规数据库，避免 regulatory domain 缺失导致信道不可用 |
+| 自动依赖（12 项） | `ATH_DFS`、`MAC80211_DEBUGFS`、`MAC80211_MESH`、`hostapd-common`、`kmod-ath9k-common`、`kmod-crypto-gcm`、`kmod-crypto-gf128`、`kmod-crypto-ghash`、`kmod-random-core`、`ucode-mod-nl80211`、`ucode-mod-rtnl`、`wifi-scripts` |
 
 `iw` 原配置中已启用，不重复添加。AR928X 的校准数据/EEPROM 存放在卡自身，不需要额外 firmware 文件；`ath9k-htc-firmware` 只服务 USB 型号。
 
 ## 校验
 
-- 源码侧 `scripts/check-project.py`：硬断言上述 7 个包同时选中，选包数为 717。
+- 源码侧 `scripts/check-project.py`：硬断言上述 19 个包同时选中，选包数为 729。
 - 产物侧 `scripts/verify-output.py`：断言固件 manifest 含全部 7 个包，内核配置含 `CONFIG_ATH9K`，rootfs 中实际存在 `ath9k.ko`、`ath9k_htc.ko` 与 `htc_9271.fw`。任一缺失则云构建不上传固件。
 
 ## 边界与验证建议

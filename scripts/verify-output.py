@@ -50,7 +50,11 @@ def main():
     # their firmware are bundled alongside it. Check both the package list and
     # the actual kernel modules / firmware files in the rootfs.
     ath9k = {'kmod-ath9k', 'kmod-ath', 'kmod-ath9k-htc', 'ath9k-htc-firmware',
-             'kmod-mac80211', 'kmod-cfg80211', 'wireless-regdb'}
+             'kmod-mac80211', 'kmod-cfg80211', 'wireless-regdb',
+             'ATH_DFS', 'MAC80211_DEBUGFS', 'MAC80211_MESH', 'hostapd-common',
+             'kmod-ath9k-common', 'kmod-crypto-gcm', 'kmod-crypto-gf128',
+             'kmod-crypto-ghash', 'kmod-random-core', 'ucode-mod-nl80211',
+             'ucode-mod-rtnl', 'wifi-scripts'}
     assert ath9k <= names, sorted(ath9k - names)
     assert {'luci-i18n-partexp-zh-cn', 'luci-i18n-poweroffdevice-zh-cn'} <= names
     assert {'luci-i18n-turboacc-zh-cn', 'kmod-nft-fullcone', 'kmod-nft-offload'} <= names

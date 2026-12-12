@@ -4,7 +4,7 @@
 
 ## 无线驱动补充
 
-新增高通 Atheros **AR928X**（PCI/PCIe）驱动链：`kmod-ath9k` + `kmod-ath` + `kmod-mac80211` / `kmod-cfg80211`，顺带 `kmod-ath9k-htc` 与 `ath9k-htc-firmware`（覆盖 USB AR9271 等），并启用 `wireless-regdb` 提供信道法规；`iw` 原本已启用。AR928X 的 EEPROM 在卡上，不需要额外固件。选包符号 710 → 717，应用数不变，详见 [ath9k 支持说明](docs/ath9k-support.md)。本轮只做云端编包与文件校验，未插卡实测。
+新增高通 Atheros **AR928X**（PCI/PCIe）驱动链：`kmod-ath9k` + `kmod-ath` + `kmod-mac80211` / `kmod-cfg80211`，顺带 `kmod-ath9k-htc` 与 `ath9k-htc-firmware`（覆盖 USB AR9271 等），并启用 `wireless-regdb` 提供信道法规；`iw` 原本已启用。AR928X 的 EEPROM 在卡上，不需要额外固件。选包符号 710 → 729，应用数不变，详见 [ath9k 支持说明](docs/ath9k-support.md)。本轮只做云端编包与文件校验，未插卡实测。
 
 # ImmortalWrt x86/64 r9：OAF + Honk
 
