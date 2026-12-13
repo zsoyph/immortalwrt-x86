@@ -7,6 +7,7 @@
 - Netdata、EasyTier、Docker、Samba 和 Nikki 管理页继续冻结。Mihomo 核心单独更新。
 - Argon 3 将原 `luci-app-argon-config` 合并到主题包，设置页面仍随镜像安装。
 - 官方 25.12.2 软件源的内核模块需与本固件的内核 ABI 匹配。已有驱动随固件内核一起编译。
+- 扩充 x86 有线、USB 网卡和无线驱动。包含 Intel、Realtek、Marvell/Aquantia、Broadcom、Mellanox、MediaTek、Qualcomm 的常见型号和所需固件。`wpad-openssl` 提供加密热点和客户端功能，具体频段及工作模式取决于网卡和驱动。[选包清单](configs/network-driver-packages.list)
 
 云端核对固件、包版本、分区和内核模块。网卡实机识别、无线链路和插件运行状态需要部署后验证。
 

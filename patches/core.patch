@@ -48,3 +48,17 @@ diff --git a/include/image.mk b/include/image.mk
  	@mv $@.new $@
  	@rm -rf $@.tmp
  endef
+diff --git a/package/kernel/linux/modules/netdevices.mk b/package/kernel/linux/modules/netdevices.mk
+index 4c86c9c..39e5d68 100644
+--- a/package/kernel/linux/modules/netdevices.mk
++++ b/package/kernel/linux/modules/netdevices.mk
+@@ -1240,7 +1240,8 @@ define KernelPackage/r8169
+     CONFIG_R8169 \
+     CONFIG_R8169_LEDS=y
+   FILES:=$(LINUX_DIR)/drivers/net/ethernet/realtek/r8169.ko
+-  AUTOLOAD:=$(call AutoProbe,r8169,1)
++  # Probe after the dedicated Realtek drivers, which share several PCI IDs.
++  AUTOLOAD:=$(call AutoLoad,80,r8169)
+   DEFAULT_VARIANT:=1
+ endef
+ 

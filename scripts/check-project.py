@@ -13,7 +13,12 @@ for name, source in lock['repositories'].items():
     assert source['url'].startswith('https://github.com/') and source['url'].endswith('.git'), name
 config = (root / 'configs/x86-64.config').read_text(encoding='utf-8')
 selected = set(re.findall(r'^CONFIG_PACKAGE_([^=]+)=y$', config, re.M))
-assert len(selected) == 728, len(selected)
+network_packages = [line.strip() for line in (root / 'configs/network-driver-packages.list').read_text(encoding='utf-8').splitlines()
+                    if line.strip() and not line.lstrip().startswith('#')]
+assert len(network_packages) == len(set(network_packages)), 'Duplicate network driver package'
+assert set(network_packages) <= selected, sorted(set(network_packages) - selected)
+assert 'kmod-usb-net-rtl8152-vendor' in selected and 'kmod-usb-net-rtl8152' not in selected
+assert len(selected) == 728 + len(network_packages), len(selected)
 # Atheros AR928X is a PCI/PCIe ath9k card. Keep the whole driver chain explicit
 # so a defconfig refresh cannot silently drop a transitive dependency.
 assert {'kmod-ath9k', 'kmod-ath', 'kmod-ath9k-htc', 'ath9k-htc-firmware',

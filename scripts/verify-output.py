@@ -44,6 +44,9 @@ def main():
     target = core / 'bin/targets/x86/64'
     subprocess.run(['sha256sum', '-c', 'sha256sums'], cwd=target, check=True)
     names = {line.split(' - ')[0] for line in next(target.glob('*.manifest')).read_text(encoding='utf-8').splitlines()}
+    network_packages = {line.strip() for line in (PROJECT / 'configs/network-driver-packages.list').read_text(encoding='utf-8').splitlines()
+                        if line.strip() and not line.lstrip().startswith('#')}
+    assert network_packages <= names, sorted(network_packages - names)
     required_apps = {line.split(' - ')[0] for line in (PROJECT / 'docs/baseline-r4/firmware.manifest').read_text(encoding='utf-8').splitlines() if line.startswith('luci-app-')}
     required_apps |= {'luci-app-maofan', 'luci-app-oaf', 'luci-app-honk', 'luci-app-turboacc', 'luci-app-partexp', 'luci-app-poweroffdevice', 'luci-app-easytier'}
     # Argon 3 bundles its configuration UI in the theme package.
@@ -193,6 +196,7 @@ def main():
     report = {'checked': datetime.datetime.now(datetime.timezone.utc).isoformat(),
               'baseline': source_lock['baseline'], 'profile': source_lock['profile'], 'packages': len(names), 'luci_apps': len(required_apps),
               'argon_config_bundled_in_theme': True,
+              'expanded_network_packages_verified': len(network_packages),
               'images': images, 'kernel_flags_verified': flags, 'adguardhome_lmo_in_rootfs': True,
               'runtime_boot_tested_this_build': False, 'runtime_translation_http_tested_this_build': False}
     (output / 'build-verification.json').write_text(json.dumps(report, indent=2))
