@@ -21,8 +21,18 @@
 
 ## 校验
 
-- 源码侧 `scripts/check-project.py`：硬断言上述 19 个包同时选中，选包数为 729。
-- 产物侧 `scripts/verify-output.py`：断言固件 manifest 含全部 7 个包，内核配置含 `CONFIG_ATH9K`，rootfs 中实际存在 `ath9k.ko`、`ath9k_htc.ko` 与 `htc_9271.fw`。任一缺失则云构建不上传固件。
+- 源码侧 `scripts/check-project.py`：硬断言上述 19 个 config 符号同时选中（其中 `ATH_DFS` / `MAC80211_DEBUGFS` / `MAC80211_MESH` 是 backports 的构建开关，虽以 `CONFIG_PACKAGE_` 开头但不是可安装包），选包数为 729，且 `prepare.py` 要求种子与 defconfig 解析结果一致（run#29 曾在此失败）。
+- 产物侧 `scripts/verify-output.py`：断言固件 manifest 含 16 个**真实 apk 包**（3 个构建开关不在 manifest 中，不做此校验）；rootfs 中实际存在 `ath9k.ko`、`ath9k_htc.ko` 与 `htc_9271-1.4.0.fw`（固件文件名用 `htc_9271*.fw` 通配，兼容版本微调）。ath9k 由 backports 提供，内核 tree 的 `.config` 不含 `CONFIG_ATH9K`，故不校验该内核符号。任一缺失则云构建不上传固件。
+
+### 校验脚本修正记录（run#30）
+
+run#30 编译与四镜像 SHA256 全部成功（697 包装入、`ath9k` 模块已生成），但产物校验脚本有三处**误判**，导致 step 8 失败、未上传固件：
+
+1. 把 3 个 backports 构建开关当成 apk 包去 manifest 里找 → `AssertionError: ['ATH_DFS', 'MAC80211_DEBUGFS', 'MAC80211_MESH']`。已改为只校验 16 个真实包。
+2. 断言内核 `.config` 含 `CONFIG_ATH9K=[my]` —— ath9k 走 backports，内核 tree 无此符号。已移除。
+3. 固件文件名写成 `htc_9271.fw`，实际为 `htc_9271-1.4.0.fw`。已改通配 `htc_9271*.fw`。
+
+这三处只影响校验逻辑，不影响编译产物本身。
 
 ## 边界与验证建议
 

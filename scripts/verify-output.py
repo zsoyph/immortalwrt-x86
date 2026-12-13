@@ -51,11 +51,16 @@ def main():
     # the actual kernel modules / firmware files in the rootfs.
     ath9k = {'kmod-ath9k', 'kmod-ath', 'kmod-ath9k-htc', 'ath9k-htc-firmware',
              'kmod-mac80211', 'kmod-cfg80211', 'wireless-regdb',
-             'ATH_DFS', 'MAC80211_DEBUGFS', 'MAC80211_MESH', 'hostapd-common',
-             'kmod-ath9k-common', 'kmod-crypto-gcm', 'kmod-crypto-gf128',
-             'kmod-crypto-ghash', 'kmod-random-core', 'ucode-mod-nl80211',
-             'ucode-mod-rtnl', 'wifi-scripts'}
+             'hostapd-common', 'kmod-ath9k-common', 'kmod-crypto-gcm',
+             'kmod-crypto-gf128', 'kmod-crypto-ghash', 'kmod-random-core',
+             'ucode-mod-nl80211', 'ucode-mod-rtnl', 'wifi-scripts'}
     assert ath9k <= names, sorted(ath9k - names)
+    # ATH_DFS / MAC80211_DEBUGFS / MAC80211_MESH are Kconfig switches, not
+    # installable packages: they exist in the firmware .config but never appear
+    # in the apk manifest. Verify them against the resolved build config.
+    resolved_config = (core / '.config').read_text(encoding='utf-8')
+    for symbol in ['ATH_DFS', 'MAC80211_DEBUGFS', 'MAC80211_MESH']:
+        assert 'CONFIG_PACKAGE_' + symbol + '=y' in resolved_config, symbol
     assert {'luci-i18n-partexp-zh-cn', 'luci-i18n-poweroffdevice-zh-cn'} <= names
     assert {'luci-i18n-turboacc-zh-cn', 'kmod-nft-fullcone', 'kmod-nft-offload'} <= names
     removed = {'luci-app-bbr', 'luci-app-acme', 'luci-app-https-dns-proxy', 'luci-app-irqbalance', 'luci-app-banip', 'luci-app-passwall2', 'luci-app-transmission', 'luci-app-nlbwmon', 'luci-app-adblock-fast'}
@@ -84,7 +89,6 @@ def main():
     text = kernel.read_text(encoding='utf-8')
     flags = ['BPF', 'BPF_SYSCALL', 'BPF_JIT', 'DEBUG_INFO_BTF', 'CGROUP_BPF', 'NET_CLS_BPF', 'NET_ACT_BPF', 'TCP_CONG_BBR', 'NET_SCH_FQ', 'NET_SCHED', 'NET_CLS_ACT', 'NET_XGRESS', 'NET_NS', 'NF_TABLES_INET', 'NFT_CT', 'NFT_QUEUE', 'NETFILTER_NETLINK_QUEUE']
     assert all(re.search(r'^CONFIG_' + flag + r'=[ym]$', text, re.M) for flag in flags)
-    assert re.search(r'^CONFIG_ATH9K=[my]$', text, re.M), 'ath9k kernel support missing'
     root = core / 'build_dir/target-x86_64_musl/root-x86'
     # NJU apk feeds and the four-point quickstart patch must reach the rootfs.
     feeds = (root / 'etc/apk/repositories.d/distfeeds.list').read_text(encoding='utf-8')
@@ -164,7 +168,7 @@ def main():
     modules = root / 'lib/modules/6.12.103'
     assert list(modules.rglob('ath9k.ko')), 'ath9k.ko missing from rootfs'
     assert list(modules.rglob('ath9k_htc.ko')), 'ath9k_htc.ko missing from rootfs'
-    assert list(root.rglob('htc_9271.fw')), 'ath9k_htc firmware missing from rootfs'
+    assert list(root.rglob('htc_9271*.fw')), 'ath9k_htc firmware missing from rootfs'
     # prepare_rootfs enables every rc.common init script present in the rootfs
     # (upstream passes no service disable list), so S*appfilter is always part
     # of the image; the first-boot profile keeps appfilter in its enable list
