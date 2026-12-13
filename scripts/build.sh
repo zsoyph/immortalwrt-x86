@@ -8,6 +8,24 @@ export LANG=C.UTF-8
 export GOPROXY='https://goproxy.cn|https://proxy.golang.org|direct'
 export GOSUMDB=sum.golang.org
 jobs=${BUILD_JOBS:-$(nproc)}
+
+# Build the pinned QuickStart source with the ImmortalWrt feed adaptations.
+# The release package still supplies the init script and other installed files.
+quickstart="$work/addons/quickstart"
+quickstart_output="$PWD/files/usr/sbin/quickstart"
+mkdir -p "$(dirname "$quickstart_output")"
+(
+    cd "$quickstart/backend"
+    export GOTOOLCHAIN=go1.26.11 GOOS=linux GOARCH=amd64 CGO_ENABLED=0
+    revision=$(git rev-parse HEAD)
+    epoch=$(git show -s --format=%ct HEAD)
+    date_version=$(date -u -d "@$epoch" +.%Y%m%d.%H%M%S)
+    go build -trimpath -buildvcs=false -mod=readonly \
+        -ldflags "-buildid= -s -w -X main.Version=0.18.0 -X main.BuildVersion=$revision -X main.BuildDate=$date_version" \
+        -o "$quickstart_output" ./cmd/backend
+) 2>&1 | tee "$project/logs/quickstart.log"
+chmod 755 "$quickstart_output"
+
 # Preserve gzip image format and deterministic headers, parallelize deflate only.
 if command -v pigz >/dev/null 2>&1; then
     export IMAGE_GZIP="$(command -v pigz)"

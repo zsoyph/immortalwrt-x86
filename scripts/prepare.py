@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recreate the accepted r4 source tree using immutable Git commits."""
+"""Recreate the firmware source tree using immutable Git commits."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,20 @@ import shutil
 import subprocess
 
 PROJECT = Path(__file__).resolve().parents[1]
+
+
+def redirect_quickstart_oaf(luci):
+    assets = luci / 'luci/luci-app-quickstart/htdocs/luci-static/quickstart'
+    app = assets / 'app.js'
+    old_route = '/cgi-bin/luci/admin/services/appfilter'
+    text = app.read_text(encoding='utf-8')
+    assert text.count(old_route) == 1, 'QuickStart parental-control link changed upstream'
+    app.write_text(text.replace(old_route, '/cgi-bin/luci/admin/services/oaf'), encoding='utf-8')
+    index = assets / 'index.js'
+    text = index.read_text(encoding='utf-8')
+    text, count = re.subn(r'(\./app\.js\?v=[\w-]+)', r'\1-r12', text)
+    assert count == 1, 'QuickStart app import changed upstream'
+    index.write_text(text, encoding='utf-8')
 
 
 def run(args, cwd):
@@ -46,7 +60,8 @@ def main():
         target = paths[update['target']] / update['path']
         if target.exists():
             shutil.rmtree(target)
-        shutil.copytree(paths[update['source']] / update['path'], target, symlinks=True)
+        source = paths[update['source']] / update.get('source_path', update['path'])
+        shutil.copytree(source, target, symlinks=True, ignore=shutil.ignore_patterns('.git'))
     # Local recipe adaptations are applied over the selected immutable sources.
     for feed in ['packages', 'luci', 'nikki']:
         overlay = PROJECT / 'overlays' / feed
@@ -60,6 +75,7 @@ def main():
         target = paths[patch.stem]
         run(['git', 'apply', '--check', str(patch)], target)
         run(['git', 'apply', str(patch)], target)
+    redirect_quickstart_oaf(paths['nas-luci'])
     po = core / 'feeds/luci/applications/luci-app-adguardhome/po/zh_Hans/adguardhome.po'
     po.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(PROJECT / 'translations/adguardhome.zh_Hans.po', po)
@@ -116,8 +132,7 @@ def main():
         if target.is_dir():
             for file in target.iterdir():
                 file.chmod(0o755)
-    # Windows checkouts do not preserve the executable bit, so make sure the
-    # patched quickstart binary and the first-boot/init scripts are executable.
+    # Windows checkouts do not preserve the executable bit for rootfs overlays.
     sbin = core / 'files/usr/sbin'
     if sbin.is_dir():
         for file in sbin.iterdir():
@@ -128,14 +143,17 @@ def main():
     run(['make', 'defconfig'], core)
     resolved = (core / '.config').read_text(encoding='utf-8')
     missing, extra = selected(seed) - selected(resolved), selected(resolved) - selected(seed)
-    assert not missing and not extra, {'packages_missing': sorted(missing), 'packages_extra': sorted(extra)}
-    assert len([name for name in selected(resolved) if name.startswith('luci-app-') and '_' not in name]) == 43
+    # A feed update can pull additional dependencies. Keep the explicit seed and
+    # require all named packages, while allowing new resolved dependencies.
+    assert not missing, {'packages_missing': sorted(missing), 'packages_extra': sorted(extra)}
+    assert len([name for name in selected(resolved) if name.startswith('luci-app-') and '_' not in name]) == 42
     assert 'CONFIG_TARGET_ROOTFS_PARTSIZE=4096' in resolved
     assert 'CONFIG_TARGET_KERNEL_PARTSIZE=128' in resolved
     (work / 'preparation.json').write_text(json.dumps({
         'baseline': lock['baseline'], 'selected_packages': len(selected(resolved)),
         'config_sha256': hashlib.sha256(resolved.encode()).hexdigest(),
-        'source_commits_verified': True, 'selected_packages_match': True,
+        'source_commits_verified': True, 'all_seed_packages_selected': True,
+        'added_dependencies': sorted(extra),
     }, indent=2))
 
 

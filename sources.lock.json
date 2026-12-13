@@ -1,19 +1,19 @@
 {
   "baseline": "20261023-r4",
   "version": "25.12.2",
-  "kernel": "6.12.103",
+  "kernel": "6.12.121",
   "repositories": {
     "core": {
       "url": "https://github.com/immortalwrt/immortalwrt.git",
-      "commit": "4fc16f2985a358bd43bb522e43f05395fcbd6ed5"
+      "commit": "718b8893212cf03a14e027f77668804df3d1949c"
     },
     "packages": {
       "url": "https://github.com/immortalwrt/packages.git",
-      "commit": "84bd86384928955b568988ca0e09e2c78c75173d"
+      "commit": "549197cb3be7e3c6ebd9bed6fe3723bdb8ab5e7e"
     },
     "luci": {
       "url": "https://github.com/immortalwrt/luci.git",
-      "commit": "d6167ea0645cbd1327708d85f94824f42d0eb872"
+      "commit": "4b4ebd805036409f37529d20c604cd795fa762b8"
     },
     "routing": {
       "url": "https://github.com/openwrt/routing.git",
@@ -21,7 +21,7 @@
     },
     "daede": {
       "url": "https://github.com/kenzok8/openwrt-daede.git",
-      "commit": "183b5a22b0b91e19e34a8780d90646b704e50ed1"
+      "commit": "620cea519ac046be0655bc1d9fb7c46fa9711e64"
     },
     "istore": {
       "url": "https://github.com/istoreos/istore.git",
@@ -29,11 +29,11 @@
     },
     "nas-luci": {
       "url": "https://github.com/linkease/nas-packages-luci.git",
-      "commit": "93e94175535c0b793300eacb3fe231601d0e87d8"
+      "commit": "4b5cec731597b60b9644635ca72983655d2aa58f"
     },
     "nas-packages": {
       "url": "https://github.com/linkease/nas-packages.git",
-      "commit": "2fc436d5507bd90f00093fd4a94b93968acce32b"
+      "commit": "a3f9f1053732101739fcd832f98f8c999f9e7476"
     },
     "wrtbwmon-luci": {
       "url": "https://github.com/brvphoenix/luci-app-wrtbwmon.git",
@@ -73,30 +73,38 @@
       "url": "https://github.com/chenmozhijin/turboacc.git",
       "commit": "530092c532839efb96e9f328d34dbf3adff4b557"
     },
-    "luci-updates": {
-      "url": "https://github.com/immortalwrt/luci.git",
-      "commit": "8f18275bb510818c501e4b124f872b6d30573d8a"
-    },
     "packages-updates": {
       "url": "https://github.com/immortalwrt/packages.git",
       "commit": "006a19cba079cd045fe6b4e8f19508347d0dcb9e"
-    },
-    "packages-stable": {
-      "url": "https://github.com/immortalwrt/packages.git",
-      "commit": "6f8f6461e8a6a0bbc134592d12353700fe698506"
     },
     "oaf": {
       "url": "https://github.com/destan19/OpenAppFilter.git",
       "commit": "0814b87f57181ef238b9a21604c999e98de73cf2"
     },
-    "packages-ddns": {
-      "url": "https://github.com/immortalwrt/packages.git",
-      "commit": "12ec335dae2fcfb84c5d33a5bfddfe84e10dc06d"
-    },
     "maofan": {
       "url": "https://github.com/huladabang/luci-theme-maofan.git",
-      "commit": "938b93a515b83aab98c50393a21174984af80de6"
+      "commit": "721ab754242ca4e39cacb31aaa04b3aae6328709"
+    },
+    "passwall": {
+      "url": "https://github.com/Openwrt-Passwall/openwrt-passwall.git",
+      "commit": "7b42a315d8cf94790cc2f6cac0db530f2ad6e453"
+    },
+    "homeproxy": {
+      "url": "https://github.com/immortalwrt/homeproxy.git",
+      "commit": "fadaa676104f59ff6ace480a780a258d846d0aec"
+    },
+    "argon": {
+      "url": "https://github.com/jerrykuku/luci-theme-argon.git",
+      "commit": "2d62d7f50fbb7c2d9bac7c1065fed5b0661e0658"
+    },
+    "quickstart": {
+      "url": "https://github.com/istoreos/quickstart.git",
+      "commit": "96006d9c3930715ebae56ac8fdb0c1fc97370a6b"
+    },
+    "packages-miniupnpd": {
+      "url": "https://github.com/immortalwrt/packages.git",
+      "commit": "aac448d2694378962936c3f2b5cb5b45b68f489f"
     }
   },
-  "profile": "20261208-r11-maofan"
+  "profile": "20261213-r12"
 }

@@ -1,4 +1,16 @@
-# r11 猫番主题 1.2.0
+# r12 / ImmortalWrt 25.12.2 / Linux 6.12.121
+
+基于 25.12 维护分支固定提交，继续提供 x86/64 的 BIOS、UEFI 和 ext4、squashfs 四种镜像。包版本记录见 [updates.lock.json](updates.lock.json)，源码提交见 [sources.lock.json](sources.lock.json)。
+
+- sing-box 1.14.9 与 Shadowsocks Rust 1.25.0 解冻。同步更新 PassWall 和 HomeProxy，保留现有 PassWall 开机入口。
+- QuickStart 0.18.0 从固定源码编译。保留南京大学 ImmortalWrt 软件源、开机首页和直达 OAF 的家长控制卡片。APK 软件源可达性检测访问实际索引，软件包验签由 apk 处理。
+- Netdata、EasyTier、Docker、Samba 和 Nikki 管理页继续冻结。Mihomo 核心单独更新。
+- Argon 3 将原 `luci-app-argon-config` 合并到主题包，设置页面仍随镜像安装。
+- 官方 25.12.2 软件源的内核模块需与本固件的内核 ABI 匹配。已有驱动随固件内核一起编译。
+
+云端核对固件、包版本、分区和内核模块。网卡实机识别、无线链路和插件运行状态需要部署后验证。
+
+## r11 猫番主题 1.2.0
 
 基于2026-11-15成功云构建37ab94b，保留r10的OAF单菜单、QuickStart修复和所有锁定插件版本。新增猫番主题、管理页、数据后端和STUN工具，保留原主题，LuCI中可切换。未批量升级旧插件；Netdata/EasyTier继续冻结。版本核查见 docs/plugin-versions-20261208.md。
 

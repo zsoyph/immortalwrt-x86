@@ -7,13 +7,13 @@ import re
 
 root = Path(__file__).resolve().parents[1]
 lock = json.loads((root / 'sources.lock.json').read_text(encoding='utf-8'))
-assert lock['version'] == '25.12.2' and lock['kernel'] == '6.12.103'
+assert lock['version'] == '25.12.2' and lock['kernel'] == '6.12.121'
 for name, source in lock['repositories'].items():
     assert re.fullmatch('[a-f0-9]{40}', source['commit']), name
     assert source['url'].startswith('https://github.com/') and source['url'].endswith('.git'), name
 config = (root / 'configs/x86-64.config').read_text(encoding='utf-8')
 selected = set(re.findall(r'^CONFIG_PACKAGE_([^=]+)=y$', config, re.M))
-assert len(selected) == 729, len(selected)
+assert len(selected) == 728, len(selected)
 # Atheros AR928X is a PCI/PCIe ath9k card. Keep the whole driver chain explicit
 # so a defconfig refresh cannot silently drop a transitive dependency.
 assert {'kmod-ath9k', 'kmod-ath', 'kmod-ath9k-htc', 'ath9k-htc-firmware',
@@ -26,7 +26,8 @@ assert {'luci-app-partexp', 'luci-app-poweroffdevice', 'luci-i18n-partexp-zh-cn'
 for makefile in (root / 'packages').glob('*/Makefile'):
     recipe = makefile.read_text(encoding='utf-8')
     assert re.search(r'\b(?:BuildPackage|KernelPackage)\b', recipe), f'Missing OpenWrt package scan signature: {makefile}'
-assert len([name for name in selected if name.startswith('luci-app-') and '_' not in name]) == 43
+assert len([name for name in selected if name.startswith('luci-app-') and '_' not in name]) == 42
+assert 'luci-theme-argon' in selected and 'luci-app-argon-config' not in selected
 assert {'luci-i18n-adguardhome-zh-cn', 'luci-app-turboacc', 'luci-i18n-turboacc-zh-cn', 'kmod-tcp-bbr', 'kmod-sched', 'kmod-lib-textsearch'} <= selected
 assert 'luci-app-bbr' not in selected
 assert not any('bandix-plus' in name or ('tables' in name and 'legacy' in name) for name in selected)
@@ -46,7 +47,7 @@ for directory in ['packages', 'configs', 'files', 'patches', 'scripts', 'transla
         content = file.read_bytes().decode('utf-8', errors='replace')
         assert not re.search(r'192\.168\.100\.7|awol[0-9]{4}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (?:OPENSSH|RSA|EC) PRIVATE KEY-----', content), str(file)
 print(json.dumps({'source_repositories': len(lock['repositories']), 'config_selected_symbols': len(selected),
-                  'luci_apps': 43, 'translation_entries': 36,
+                  'luci_apps': 42, 'argon_config_bundled_in_theme': True, 'translation_entries': 36,
                   'config_sha256': hashlib.sha256(config.encode()).hexdigest(), 'checks': 'passed'}))
 
 updates = json.loads((root / "updates.lock.json").read_text(encoding="utf-8"))
@@ -68,13 +69,9 @@ assert hashlib.sha256((root/'patches/oaf.patch').read_bytes()).hexdigest() == oa
 # entry must be gone. The home card now links straight to /admin/services/oaf
 # and its asset URLs are version-bumped so browsers drop the cached JS.
 assert 'entry({"admin", "services", "appfilter"' not in (root/'patches/oaf.patch').read_text(encoding='utf-8')
-qs_js = (root/'files/www/luci-static/quickstart/index.js').read_bytes()
-assert qs_js.count(b'admin/services/appfilter') == 0
-assert qs_js.count(b'admin/services/oaf') == 2
-qs_view = (root/'files/usr/lib/lua/luci/view/quickstart/main.htm').read_text(encoding='utf-8')
-assert qs_view.count('?v=0.12.10-r1qs2') == 3
-guard = (root/'files/etc/uci-defaults/96-quickstart-nju').read_text(encoding='utf-8')
-assert 'oaf-menu-guard' in guard and '/root/oaf-single-menu' in guard
+assert not (root/'files/usr/sbin/quickstart').exists(), 'QuickStart must be built from the pinned source'
+assert 'mirror.nju.edu.cn/immortalwrt/' in (root/'patches/quickstart.patch').read_text(encoding='utf-8')
+assert 'admin/services/oaf' in (root/'scripts/prepare.py').read_text(encoding='utf-8')
 
 # The rustc CI LLVM artifact for 1.96.0 is pruned upstream (HTTP 404), so the
 # host rust recipe must build the LLVM sources shipped inside rustc-src instead.
@@ -83,9 +80,8 @@ assert '--set=llvm.download-ci-llvm=false' in (root/'patches/packages.patch').re
 # quickstart registers its LuCI menu by probing the process and the resulting
 # tree is cached in /tmp/luci-indexcache.*.json. Starting after uhttpd lets a
 # fallback menu (Home -> admin/status) become sticky until the next reboot.
-qs_init = (root/'files/etc/init.d/quickstart').read_text(encoding='utf-8')
+qs_init = (root/'patches/nas-packages.patch').read_text(encoding='utf-8')
 assert 'START=42' in qs_init and 'rm -f /tmp/luci-indexcache.*.json' in qs_init
-assert 'quickstart.init.patched-immortal' in (root/'files/etc/uci-defaults/96-quickstart-nju').read_text(encoding='utf-8')
 
 assert '--set=llvm.targets=X86' in (root/'patches/packages.patch').read_text()
 assert '--set=llvm.experimental-targets=' in (root/'patches/packages.patch').read_text()

@@ -3,11 +3,11 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=honk
-PKG_VERSION:=0.1.0_beta6
+PKG_VERSION:=0.1.0_beta7
 PKG_RELEASE:=1
-PKG_SOURCE:=honk-core-v0.1.0-beta.6-x86_64-unknown-linux-musl-full.tar.gz
-PKG_SOURCE_URL:=https://github.com/daeuniverse/honk/releases/download/v0.1.0-beta.6/
-PKG_HASH:=2783b8f0856fc1aecd1cd1d911d9a904c593cd507cf61e5fa24fbd7075317244
+PKG_SOURCE:=honk-core-v0.1.0-beta.7-x86_64-unknown-linux-musl-full.tar.gz
+PKG_SOURCE_URL:=https://github.com/daeuniverse/honk/releases/download/v0.1.0-beta.7/
+PKG_HASH:=9f3d224a8dce38f7e151c61407ab6eddb3c7a18275f13eb3743302b1a120c66c
 PKG_LICENSE:=GPL-3.0-only
 PKG_LICENSE_FILES:=LICENSE
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
