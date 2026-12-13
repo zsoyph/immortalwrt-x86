@@ -124,6 +124,7 @@
     "overlays/nikki/mihomo-meta/Makefile": "13ffa7c63e756ab41c274b09332ee5c81d4bc74f47a421ead971bdd3cb32c663",
     "overlays/packages/lang/golang/golang1.27/Makefile": "108138308e7c8d39729b3802a1c7697b19fa061d9376b8f7937e49f71b7288e1",
     "overlays/packages/net/miniupnpd/Makefile": "7cbd0689c02d706c6a9df08e45ca3b93e3435a7689adbd5853191273dc22b0e1",
+    "overlays/packages/net/miniupnpd/patches/999-natpmp-musl-random.patch": "1c2b8170b78dad59247686c06bd8e646b887b21a7e56e3f381633d5cabb61e55",
     "overlays/packages/net/shadowsocks-rust/Makefile": "c6ed4ba9a0a430d345074fe3736d613ae81334fc35f85d1a89e170a06b6a7335",
     "overlays/packages/net/sing-box/Makefile": "732573b5da747c2fc7626e22832db4830e752ed86f9a11f716f10c1e009c22f2"
   },
@@ -135,7 +136,8 @@
     "tailscale": "Go 1.27.4",
     "source": "packages-updates/lang/golang/golang1.27 + local 1.27.4 overlay",
     "xray-core": "Go 1.27.4",
-    "daed": "Go 1.27.4 (upstream go.mod requires >=1.26.10; baseline host is 1.26.8)",
+    "dae": "Go 1.27.4 (pinned core module requires Go 1.27)",
+    "daed": "Go 1.27.4 (wing embeds the pinned DAE core)",
     "sing-box": "Go 1.26 (upstream minimum), built with Go 1.27.4",
     "shadowsocks-rust": "Rust 1.96.1 from the 25.12 packages feed",
     "quickstart": "Go 1.26.11 pinned in the upstream backend module"

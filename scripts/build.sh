@@ -41,13 +41,14 @@ for stage in tools/install toolchain/install; do
         make -j1 "$stage" V=s 2>&1 | tee "$project/logs/$label-retry.log"
     fi
 done
-# Compile the kernel and packages in parallel; serialize final image packaging.
-for stage in target/compile package/compile; do
-    label=${stage//\//-}
-    if ! make -j"$jobs" "$stage" V=s 2>&1 | tee "$project/logs/$label.log"; then
-        make -j1 "$stage" V=s 2>&1 | tee "$project/logs/$label-retry.log"
-    fi
-done
+# Compile the kernel before its dependent packages.
+if ! make -j"$jobs" target/compile V=s 2>&1 | tee "$project/logs/target-compile.log"; then
+    make -j1 target/compile V=s 2>&1 | tee "$project/logs/target-compile-retry.log"
+fi
+# Keep building independent packages so the same run reports their failures.
+if ! make -k -j"$jobs" package/compile V=s 2>&1 | tee "$project/logs/package-compile.log"; then
+    make -k -j1 package/compile V=s 2>&1 | tee "$project/logs/package-compile-retry.log"
+fi
 make -j1 V=s 2>&1 | tee "$project/logs/build.log"
 make -j1 package/kernel/bpf-headers/compile V=s 2>&1 | tee "$project/logs/bpf-headers.log"
 python3 "$project/scripts/verify-output.py" --work "$work" --output "$project/output"
