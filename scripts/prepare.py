@@ -71,6 +71,7 @@ def main():
                     target = paths[feed] / source.relative_to(overlay)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(source, target)
+    shutil.copyfile(PROJECT / 'scripts/rust-dist-cache.py', paths['packages'] / 'lang/rust/rust-dist-cache.py')
     for patch in sorted((PROJECT / 'patches').glob('*.patch')):
         target = paths[patch.stem]
         run(['git', 'apply', '--check', str(patch)], target)

@@ -126,7 +126,8 @@
     "overlays/packages/net/miniupnpd/Makefile": "7cbd0689c02d706c6a9df08e45ca3b93e3435a7689adbd5853191273dc22b0e1",
     "overlays/packages/net/miniupnpd/patches/999-natpmp-musl-random.patch": "1c2b8170b78dad59247686c06bd8e646b887b21a7e56e3f381633d5cabb61e55",
     "overlays/packages/net/shadowsocks-rust/Makefile": "c6ed4ba9a0a430d345074fe3736d613ae81334fc35f85d1a89e170a06b6a7335",
-    "overlays/packages/net/sing-box/Makefile": "732573b5da747c2fc7626e22832db4830e752ed86f9a11f716f10c1e009c22f2"
+    "overlays/packages/net/sing-box/Makefile": "732573b5da747c2fc7626e22832db4830e752ed86f9a11f716f10c1e009c22f2",
+    "overlays/packages/lang/rust/Makefile": "dbc4e2d9aa8ff0886a0060d55778c179667bef24697b18ec05f8865c11e898b8"
   },
   "host_toolchains": {
     "default": "unchanged Go 1.26",
